@@ -1,0 +1,10 @@
+url: https://andrea-perri.github.io/asthmaindices/
+template:
+  bootstrap: 5
+reference:
+  - title: Compute
+    contents: [asthma_indices, indices, index_items]
+  - title: Validate
+    contents: [validate_indices, compare_auc, net_benefit, index_agreement]
+  - title: Data
+    contents: [preschool_sim]

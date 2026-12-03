@@ -1,0 +1,30 @@
+Package: asthmaindices
+Title: Childhood Asthma Prediction Indices and Their Validation in a Cohort
+Version: 0.1.0
+Authors@R:
+    person("Andrea", "Perri", email = "perriandrea@proton.me", role = c("aut", "cre"))
+Description: Computes published childhood asthma prediction indices for every
+    child in a cohort: the stringent and loose Asthma Predictive Index
+    (Castro-Rodriguez et al. 2000), the modified API (Guilbert et al. 2004), the
+    University of Cincinnati API (Amin et al. 2014), the PIAMA risk score
+    (Caudri et al. 2009), the Leicester asthma prediction tool (Pescatore et al.
+    2014), the Isle of Wight score (Kurukulaaratchy et al. 2003) and the
+    Pediatric Asthma Risk Score (Biagini Myers et al. 2019). Then validates them
+    against an observed outcome: discrimination with DeLong confidence
+    intervals and pairwise tests, accuracy at the published cut-offs, decision
+    curves, agreement between indices and the children missed by every index.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+Depends: R (>= 4.1)
+Imports:
+    pROC (>= 1.18),
+    stats,
+    utils
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+LazyData: true
+URL: https://github.com/Andrea-Perri/asthmaindices
+BugReports: https://github.com/Andrea-Perri/asthmaindices/issues
