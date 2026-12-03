@@ -3,9 +3,8 @@
 [![R-CMD-check](https://github.com/Andrea-Perri/asthmaindices/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Andrea-Perri/asthmaindices/actions/workflows/R-CMD-check.yaml)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-Eight published childhood asthma prediction indices, computed for every
-child in a cohort, and the tools to validate them against an observed
-outcome.
+Computes eight published childhood asthma prediction indices for every
+child in a cohort and validates them against the observed outcome.
 
 | Index | Rule or score | Reference |
 |----|----|----|
@@ -18,16 +17,16 @@ outcome.
 | `PARS` | Pediatric Asthma Risk Score 0–14, positive ≥ 6 | Biagini Myers 2019 |
 
 [`index_items()`](https://andrea-perri.github.io/asthmaindices/reference/index_items.md)
-lists the input columns, default cut-off, original population and full
-reference of each index. The PIAMA and Leicester points come from the
-score charts of the original papers, and the tests reproduce the
-published maxima (PIAMA 55, Leicester 15, PARS 14).
+gives, for each index, the input columns, the default cut-off, the
+population it was built on and the full reference. PIAMA and Leicester
+points are taken from the score charts in the original papers; the tests
+check the published maxima (PIAMA 55, Leicester 15, PARS 14).
 
-Online calculators work one child at a time. This package computes the
-indices for a whole cohort and answers the questions of an external
-validation: how well each index discriminates, whether the differences
-are real, whether acting on it is worth it, and which children every
-index misses.
+The online calculators take one child at a time. Here the whole cohort
+goes in, and the validation functions cover what an external validation
+has to report: discrimination of each index, whether the differences
+between indices hold up, net benefit, and the children that no index
+picks up.
 
 ## Install
 
@@ -66,47 +65,50 @@ attr(missed_by_all(res, preschool_sim$asthma), "share")              # cases neg
 ```
 
 `preschool_sim` is a simulated cohort of 1,000 children. The numbers
-above show what the output looks like and say nothing about the indices.
+above only show the format of the output; they say nothing about how
+good the indices are.
 
 ## Missing data
 
-Missing items are common in real cohorts: blood eosinophils are often
-not measured, and questionnaires have gaps. With `missing = "na"`
-(default) a missing item is not treated as absent:
+Real cohorts have missing items: blood eosinophils are often not
+measured and questionnaires have gaps. With `missing = "na"` (the
+default) a missing item is not taken as absent.
 
-- a **rule** is still decided when the known items settle it. A child
+- A rule is still decided when the known items are enough. A child
   without frequent wheeze is sAPI-negative whatever else is missing, and
-  one with a known major criterion is positive;
-- a **point score** is `NA`, but its positivity is still decided if the
-  known points already reach the cut-off, or if the missing items could
-  not bring the score up to it.
+  a child with a known major criterion is positive.
+- A point score is `NA`, but whether it is positive can still be
+  decided: the known points may already reach the cut-off, or the
+  missing items may be unable to bring the score up to it.
 
-Otherwise the result is `NA`, and you can impute the items first
-(e.g. with `mice`) and run
+In every other case the result is `NA`. You can impute the items first
+(for example with `mice`) and run
 [`asthma_indices()`](https://andrea-perri.github.io/asthmaindices/reference/asthma_indices.md)
-on each imputed data set. `missing = "absent"` applies the clinical
-convention “not recorded = absent” and serves as a sensitivity analysis.
+on each imputed data set. `missing = "absent"` follows the clinical
+habit of reading “not recorded” as “absent” and is useful as a
+sensitivity analysis.
 
 ## Choices left to the user
 
-- **“Frequent wheeze”** in the original API is a parental rating of 3 or
-  more on a 1–5 scale; many studies use ≥ 4 episodes a year. It is a
-  separate column (`wheeze_frequent`) so the definition stays visible.
-- **Age range.** Each index was developed for a specific age and outcome
+- In the original API, “frequent wheeze” is a parental rating of 3 or
+  more on a 1–5 scale; many studies use ≥ 4 episodes a year instead. It
+  has its own column (`wheeze_frequent`) so that the definition you used
+  is explicit.
+- Each index was built for a given age and outcome
   ([`index_items()`](https://andrea-perri.github.io/asthmaindices/reference/index_items.md),
-  column `population`). The functions do not filter by age; restrict the
-  cohort as your question requires.
-- **Proxies.** When a cohort lacks an item (e.g. parental inhaled
-  medication for PIAMA), the substitute has to be stated in the paper;
-  the package computes whatever you give it.
+  column `population`). The functions don’t filter by age: select the
+  children your question is about.
+- If your cohort lacks an item (e.g. parental inhaled medication for
+  PIAMA) and you use a substitute, say so in the paper. The package uses
+  whatever column you give it.
 
 ## Tests
 
-The tests check every index against hand-computed cases: the boundary of
-each rule, the role of each major and minor criterion, the published
-maximum of each score, and every missing-data case. They also check the
-validation functions against direct computations from the 2×2 table,
-pROC and the net-benefit formula.
+The tests compare every index with cases worked out by hand: the
+boundary of each rule, each major and minor criterion, the published
+maximum of each score and each missing-data case. The validation
+functions are checked against the 2×2 table, pROC and the net-benefit
+formula.
 
 ## Licence
 

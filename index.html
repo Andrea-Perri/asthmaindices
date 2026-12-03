@@ -49,7 +49,7 @@
 <div class="page-header"><h1 id="asthmaindices">asthmaindices<a class="anchor" aria-label="anchor" href="#asthmaindices"></a>
 </h1></div>
 <p><a href="https://github.com/Andrea-Perri/asthmaindices/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/Andrea-Perri/asthmaindices/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <img src="https://img.shields.io/badge/license-MIT-green" alt="license"></p>
-<p>Eight published childhood asthma prediction indices, computed for every child in a cohort, and the tools to validate them against an observed outcome.</p>
+<p>Computes eight published childhood asthma prediction indices for every child in a cohort and validates them against the observed outcome.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -101,8 +101,8 @@
 </tr>
 </tbody>
 </table>
-<p><code><a href="reference/index_items.html">index_items()</a></code> lists the input columns, default cut-off, original population and full reference of each index. The PIAMA and Leicester points come from the score charts of the original papers, and the tests reproduce the published maxima (PIAMA 55, Leicester 15, PARS 14).</p>
-<p>Online calculators work one child at a time. This package computes the indices for a whole cohort and answers the questions of an external validation: how well each index discriminates, whether the differences are real, whether acting on it is worth it, and which children every index misses.</p>
+<p><code><a href="reference/index_items.html">index_items()</a></code> gives, for each index, the input columns, the default cut-off, the population it was built on and the full reference. PIAMA and Leicester points are taken from the score charts in the original papers; the tests check the published maxima (PIAMA 55, Leicester 15, PARS 14).</p>
+<p>The online calculators take one child at a time. Here the whole cohort goes in, and the validation functions cover what an external validation has to report: discrimination of each index, whether the differences between indices hold up, net benefit, and the children that no index picks up.</p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
@@ -136,34 +136,31 @@
 <span><span class="fu"><a href="reference/index_agreement.html">index_agreement</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>                                                 <span class="co"># pairwise kappa</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="fu"><a href="reference/index_agreement.html">missed_by_all</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">preschool_sim</span><span class="op">$</span><span class="va">asthma</span><span class="op">)</span>, <span class="st">"share"</span><span class="op">)</span>              <span class="co"># cases negative on every index</span></span>
 <span><span class="co">#&gt; [1] 0.219</span></span></code></pre></div>
-<p><code>preschool_sim</code> is a simulated cohort of 1,000 children. The numbers above show what the output looks like and say nothing about the indices.</p>
+<p><code>preschool_sim</code> is a simulated cohort of 1,000 children. The numbers above only show the format of the output; they say nothing about how good the indices are.</p>
 </div>
 <div class="section level2">
 <h2 id="missing-data">Missing data<a class="anchor" aria-label="anchor" href="#missing-data"></a>
 </h2>
-<p>Missing items are common in real cohorts: blood eosinophils are often not measured, and questionnaires have gaps. With <code>missing = "na"</code> (default) a missing item is not treated as absent:</p>
+<p>Real cohorts have missing items: blood eosinophils are often not measured and questionnaires have gaps. With <code>missing = "na"</code> (the default) a missing item is not taken as absent.</p>
 <ul>
-<li>a <strong>rule</strong> is still decided when the known items settle it. A child without frequent wheeze is sAPI-negative whatever else is missing, and one with a known major criterion is positive;</li>
-<li>a <strong>point score</strong> is <code>NA</code>, but its positivity is still decided if the known points already reach the cut-off, or if the missing items could not bring the score up to it.</li>
+<li>A rule is still decided when the known items are enough. A child without frequent wheeze is sAPI-negative whatever else is missing, and a child with a known major criterion is positive.</li>
+<li>A point score is <code>NA</code>, but whether it is positive can still be decided: the known points may already reach the cut-off, or the missing items may be unable to bring the score up to it.</li>
 </ul>
-<p>Otherwise the result is <code>NA</code>, and you can impute the items first (e.g. with <code>mice</code>) and run <code><a href="reference/asthma_indices.html">asthma_indices()</a></code> on each imputed data set. <code>missing = "absent"</code> applies the clinical convention “not recorded = absent” and serves as a sensitivity analysis.</p>
+<p>In every other case the result is <code>NA</code>. You can impute the items first (for example with <code>mice</code>) and run <code><a href="reference/asthma_indices.html">asthma_indices()</a></code> on each imputed data set. <code>missing = "absent"</code> follows the clinical habit of reading “not recorded” as “absent” and is useful as a sensitivity analysis.</p>
 </div>
 <div class="section level2">
 <h2 id="choices-left-to-the-user">Choices left to the user<a class="anchor" aria-label="anchor" href="#choices-left-to-the-user"></a>
 </h2>
 <ul>
-<li>
-<strong>“Frequent wheeze”</strong> in the original API is a parental rating of 3 or more on a 1–5 scale; many studies use ≥ 4 episodes a year. It is a separate column (<code>wheeze_frequent</code>) so the definition stays visible.</li>
-<li>
-<strong>Age range.</strong> Each index was developed for a specific age and outcome (<code><a href="reference/index_items.html">index_items()</a></code>, column <code>population</code>). The functions do not filter by age; restrict the cohort as your question requires.</li>
-<li>
-<strong>Proxies.</strong> When a cohort lacks an item (e.g. parental inhaled medication for PIAMA), the substitute has to be stated in the paper; the package computes whatever you give it.</li>
+<li>In the original API, “frequent wheeze” is a parental rating of 3 or more on a 1–5 scale; many studies use ≥ 4 episodes a year instead. It has its own column (<code>wheeze_frequent</code>) so that the definition you used is explicit.</li>
+<li>Each index was built for a given age and outcome (<code><a href="reference/index_items.html">index_items()</a></code>, column <code>population</code>). The functions don’t filter by age: select the children your question is about.</li>
+<li>If your cohort lacks an item (e.g. parental inhaled medication for PIAMA) and you use a substitute, say so in the paper. The package uses whatever column you give it.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="tests">Tests<a class="anchor" aria-label="anchor" href="#tests"></a>
 </h2>
-<p>The tests check every index against hand-computed cases: the boundary of each rule, the role of each major and minor criterion, the published maximum of each score, and every missing-data case. They also check the validation functions against direct computations from the 2×2 table, pROC and the net-benefit formula.</p>
+<p>The tests compare every index with cases worked out by hand: the boundary of each rule, each major and minor criterion, the published maximum of each score and each missing-data case. The validation functions are checked against the 2×2 table, pROC and the net-benefit formula.</p>
 </div>
 <div class="section level2">
 <h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
